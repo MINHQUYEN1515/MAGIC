@@ -10,6 +10,7 @@ import (
 	"magic/backend/internal/middleware"
 	"magic/backend/internal/modules/auth"
 	"magic/backend/internal/modules/health"
+	"magic/backend/internal/modules/service_spa"
 	"magic/backend/internal/modules/user"
 	"magic/backend/pkg/token"
 	"magic/backend/pkg/zalo"
@@ -35,6 +36,11 @@ type Container struct {
 	// Module auth
 	AuthService *auth.Service
 	AuthHandler *auth.Handler
+
+	//Spa service module
+	SpaService    *service_spa.Service
+	SpaRepository *service_spa.Repository
+	SpaHandler    *service_spa.Handler
 }
 
 func NewContainer(cfg *config.Config, db *gorm.DB) *Container {
@@ -57,6 +63,11 @@ func NewContainer(cfg *config.Config, db *gorm.DB) *Container {
 	// Module auth (dùng UserRepo nên phải khởi tạo sau module user)
 	c.AuthService = auth.NewService(c.UserRepo, c.Zalo, c.Tokens)
 	c.AuthHandler = auth.NewHandler(c.AuthService)
+
+	// Module service_spa
+	c.SpaRepository = service_spa.NewRepository(db)
+	c.SpaService = service_spa.NewService(c.SpaRepository)
+	c.SpaHandler = service_spa.NewHandler(c.SpaService)
 
 	return c
 }
