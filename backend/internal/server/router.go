@@ -13,8 +13,8 @@ import (
 
 // New tạo engine HTTP. Được gọi một lần trong cmd/api/main.go.
 func New(cfg *config.Config, c *di.Container) *gin.Engine {
-	if cfg.IsProduction() {
-		gin.SetMode(gin.ReleaseMode) // tắt log debug của Gin
+	if !cfg.IsProduction() {
+		gin.SetMode(gin.DebugMode) // tắt log debug của Gin
 	}
 
 	r := gin.New()
@@ -26,5 +26,3 @@ func New(cfg *config.Config, c *di.Container) *gin.Engine {
 	routes.Register(r, c)
 	return r
 }
-
-// corsConfig: origins là danh sách domain được phép gọi API; ["*"] nghĩa là cho phép tất cả.

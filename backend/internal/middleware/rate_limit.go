@@ -36,15 +36,17 @@ func getLimit(ip string) *rate.Limiter {
 func CleanupClients() {
 	ticker := time.NewTicker(time.Minute)
 
-	for range ticker.C {
-		mu.Lock()
-		for ip, client := range clients {
-			if time.Since(client.lastUpdate) > 3*time.Minute {
-				delete(clients, ip)
+	go func() {
+		for range ticker.C {
+			mu.Lock()
+			for ip, client := range clients {
+				if time.Since(client.lastUpdate) > 3*time.Minute {
+					delete(clients, ip)
+				}
 			}
+			mu.Unlock()
 		}
-		mu.Unlock()
-	}
+	}()
 }
 func RateLimit() gin.HandlerFunc {
 	return func(c *gin.Context) {
