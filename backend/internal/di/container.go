@@ -13,7 +13,6 @@ import (
 	"magic/backend/internal/modules/service_spa"
 	"magic/backend/internal/modules/user"
 	"magic/backend/pkg/token"
-	"magic/backend/pkg/zalo"
 )
 
 type Container struct {
@@ -21,7 +20,6 @@ type Container struct {
 
 	// Client dùng chung
 	Tokens *token.Manager // tạo/kiểm tra JWT
-	Zalo   *zalo.Client   // gọi Zalo Graph API
 
 	// Middleware
 	RequireAuth gin.HandlerFunc // bắt buộc header "Authorization: Bearer <jwt>"
@@ -48,7 +46,6 @@ func NewContainer(cfg *config.Config, db *gorm.DB) *Container {
 
 	// Client dùng chung
 	c.Tokens = token.NewManager(cfg.JWTSecret, cfg.JWTTTL)
-	c.Zalo = zalo.NewClient(cfg.ZaloAppSecret)
 
 	// Middleware
 	c.RequireAuth = middleware.RequireAuth(c.Tokens)
@@ -61,7 +58,7 @@ func NewContainer(cfg *config.Config, db *gorm.DB) *Container {
 	c.UserHandler = user.NewHandler(c.UserRepo)
 
 	// Module auth (dùng UserRepo nên phải khởi tạo sau module user)
-	c.AuthService = auth.NewService(c.UserRepo, c.Zalo, c.Tokens)
+	c.AuthService = auth.NewService(c.UserRepo, c.Tokens)
 	c.AuthHandler = auth.NewHandler(c.AuthService)
 
 	// Module service_spa

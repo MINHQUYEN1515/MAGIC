@@ -11,5 +11,4 @@ func authRoutes(api *gin.RouterGroup, c *di.Container) {
 	g := api.Group("/auth")
 	g.POST("/register", c.AuthHandler.Register) // POST /api/v1/auth/register  (public)
 	g.POST("/login", c.AuthHandler.Login)       // POST /api/v1/auth/login     (public)
-	g.POST("/zalo", c.AuthHandler.ZaloLogin)    // POST /api/v1/auth/zalo      (public)
 }

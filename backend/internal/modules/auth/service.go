@@ -9,35 +9,17 @@ import (
 
 	"magic/backend/internal/modules/user"
 	"magic/backend/pkg/token"
-	"magic/backend/pkg/zalo"
 )
 
 var ErrInvalidCredentials = errors.New("email hoặc mật khẩu không đúng")
 
 type Service struct {
 	users  *user.Repository
-	zalo   *zalo.Client
 	tokens *token.Manager
 }
 
-func NewService(users *user.Repository, z *zalo.Client, tm *token.Manager) *Service {
-	return &Service{users: users, zalo: z, tokens: tm}
-}
-
-// LoginWithZalo xác thực access token Zalo, lưu/cập nhật user và cấp JWT của hệ thống.
-func (s *Service) LoginWithZalo(ctx context.Context, accessToken string) (string, *user.User, error) {
-	profile, err := s.zalo.GetProfile(ctx, accessToken)
-	if err != nil {
-		return "", nil, err
-	}
-
-	u := &user.User{
-		ZaloID: &profile.ID,
-		Name:   profile.Name,
-		Avatar: profile.Picture.Data.URL,
-	}
-
-	return s.issue(u)
+func NewService(users *user.Repository, tm *token.Manager) *Service {
+	return &Service{users: users, tokens: tm}
 }
 
 // Register tạo tài khoản email/mật khẩu và cấp JWT luôn (đăng ký xong là đăng nhập).

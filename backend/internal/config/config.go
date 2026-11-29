@@ -35,14 +35,12 @@ func Load() (*Config, error) {
 	}
 
 	cfg := &Config{
-		AppEnv:        getEnv("APP_ENV", "development"),
-		HTTPPort:      getEnv("HTTP_PORT", "8080"),
-		DatabaseURL:   getEnv("DATABASE_URL", "postgres://magic:magic@localhost:5432/magic?sslmode=disable"),
-		JWTSecret:     os.Getenv("JWT_SECRET"),
-		JWTTTL:        time.Duration(ttlHours) * time.Hour,
-		ZaloAppID:     os.Getenv("ZALO_APP_ID"),
-		ZaloAppSecret: os.Getenv("ZALO_APP_SECRET"),
-		CORSOrigins:   splitCSV(getEnv("CORS_ORIGINS", "*")),
+		AppEnv:      getEnv("APP_ENV", "development"),
+		HTTPPort:    getEnv("HTTP_PORT", "8080"),
+		DatabaseURL: getEnv("DATABASE_URL", "postgres://magic:magic@localhost:5432/magic?sslmode=disable"),
+		JWTSecret:   os.Getenv("JWT_SECRET"),
+		JWTTTL:      time.Duration(ttlHours) * time.Hour,
+		CORSOrigins: splitCSV(getEnv("CORS_ORIGINS", "*")),
 	}
 
 	if cfg.JWTSecret == "" {
