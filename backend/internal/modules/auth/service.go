@@ -30,9 +30,9 @@ func (s *Service) Register(ctx context.Context, name, email, password string) (s
 	}
 	email = normalizeEmail(email)
 	u := &user.User{
-		Email:        &email,
-		PasswordHash: string(hash),
-		Name:         strings.TrimSpace(name),
+		Email:    &email,
+		Password: string(hash),
+		Name:     strings.TrimSpace(name),
 	}
 	if err := s.users.Create(ctx, u); err != nil {
 		return "", nil, err
@@ -50,7 +50,7 @@ func (s *Service) Login(ctx context.Context, email, password string) (string, *u
 		return "", nil, err
 	}
 	// User tạo từ Zalo không có mật khẩu → PasswordHash rỗng, bcrypt trả lỗi.
-	if bcrypt.CompareHashAndPassword([]byte(u.PasswordHash), []byte(password)) != nil {
+	if bcrypt.CompareHashAndPassword([]byte(u.Password), []byte(password)) != nil {
 		return "", nil, ErrInvalidCredentials
 	}
 	return s.issue(u)
