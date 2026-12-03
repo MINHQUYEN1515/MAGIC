@@ -9,6 +9,7 @@ import (
 	"magic/backend/internal/config"
 	"magic/backend/internal/middleware"
 	"magic/backend/internal/modules/auth"
+	"magic/backend/internal/modules/category"
 	"magic/backend/internal/modules/health"
 	"magic/backend/internal/modules/service_spa"
 	"magic/backend/internal/modules/user"
@@ -39,6 +40,11 @@ type Container struct {
 	SpaService    *service_spa.Service
 	SpaRepository *service_spa.Repository
 	SpaHandler    *service_spa.Handler
+
+	// Module category
+	CategoryRepository *category.Repository
+	CategoryService    *category.Service
+	CategoryHandler    *category.Hanlde
 }
 
 func NewContainer(cfg *config.Config, db *gorm.DB) *Container {
@@ -65,6 +71,11 @@ func NewContainer(cfg *config.Config, db *gorm.DB) *Container {
 	c.SpaRepository = service_spa.NewRepository(db)
 	c.SpaService = service_spa.NewService(c.SpaRepository)
 	c.SpaHandler = service_spa.NewHandler(c.SpaService)
+
+	// Module category
+	c.CategoryRepository = category.NewRepository(db)
+	c.CategoryService = category.NewService(c.CategoryRepository)
+	c.CategoryHandler = category.NewHandle(c.CategoryService)
 
 	return c
 }

@@ -1,6 +1,9 @@
 package middleware
 
 import (
+	"magic/backend/pkg/constants"
+	"magic/backend/pkg/response"
+	"net/http"
 	"sync"
 	"time"
 
@@ -51,7 +54,11 @@ func CleanupClients() {
 func RateLimit() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if !getLimit(c.ClientIP()).Allow() {
-			c.AbortWithStatusJSON(429, gin.H{"error": "Quá nhiều yêu cầu, vui lòng thử lại sau"})
+			c.AbortWithStatusJSON(http.StatusTooManyRequests, response.BaseResponse{
+				Status:   http.StatusTooManyRequests,
+				Message:  constants.ManyToRequets,
+				Response: nil,
+			})
 			return
 		}
 		c.Next()

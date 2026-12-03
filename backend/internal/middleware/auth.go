@@ -1,6 +1,8 @@
 package middleware
 
 import (
+	"magic/backend/pkg/constants"
+	"magic/backend/pkg/response"
 	"magic/backend/pkg/token"
 	"net/http"
 	"strings"
@@ -15,12 +17,20 @@ func RequireAuth(tm *token.Manager) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		raw, ok := strings.CutPrefix(c.GetHeader("Authorization"), "Bearer ")
 		if !ok || raw == "" {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "thiếu token"})
+			c.AbortWithStatusJSON(http.StatusUnauthorized, response.BaseResponse{
+				Status:   http.StatusUnauthorized,
+				Message:  constants.ErrInvalidToken,
+				Response: nil,
+			})
 			return
 		}
 		id, err := tm.Parse(raw)
 		if err != nil {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "token không hợp lệ"})
+			c.AbortWithStatusJSON(http.StatusUnauthorized, response.BaseResponse{
+				Status:   http.StatusUnauthorized,
+				Message:  constants.ErrInvalidToken,
+				Response: nil,
+			})
 			return
 		}
 		c.Set(AppConstants.UserIDKey, id)

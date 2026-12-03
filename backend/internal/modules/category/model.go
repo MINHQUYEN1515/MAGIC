@@ -7,3 +7,6 @@ type Category struct {
 	Name     string   `json:"name"`
 	ImageUrl []string `json:"image_url" gorm:"type:text[]"`
 }
+
+type CategoryRequest struct {
+}
