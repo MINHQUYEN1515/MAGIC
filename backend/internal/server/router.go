@@ -4,6 +4,8 @@ package server
 import (
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 
 	"magic/backend/internal/config"
 	"magic/backend/internal/di"
@@ -23,6 +25,9 @@ func New(cfg *config.Config, c *di.Container) *gin.Engine {
 	r.Use(cors.New(middleware.CorsConfig(cfg.CORSOrigins))) // cho phép web (khác domain) gọi API
 	r.Use(middleware.RateLimit())
 	middleware.CleanupClients()
+	if !cfg.IsProduction() {
+		r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler)) // http://localhost:8080/swagger/index.html
+	}
 	routes.Register(r, c)
 	return r
 }

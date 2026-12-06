@@ -16,6 +16,18 @@ func NewHandler(service *Service) *Handler {
 	return &Handler{service: service}
 }
 
+// Create tạo mới một dịch vụ spa.
+//
+//	@Summary		Tạo dịch vụ spa
+//	@Description	Tạo mới một dịch vụ spa
+//	@Tags			spa
+//	@Accept			json
+//	@Produce		json
+//	@Security		BearerAuth
+//	@Param			body	body		ServiceSpaModel	true	"Thông tin dịch vụ"
+//	@Success		200		{object}	response.BaseResponse
+//	@Failure		400		{object}	response.BaseResponse
+//	@Router			/spa/create [post]
 func (h *Handler) Create(context *gin.Context) {
 	var req ServiceSpaModel
 	if err := context.ShouldBindJSON(&req); err != nil {

@@ -9,15 +9,27 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type Hanlde struct {
+type Hanlder struct {
 	service *Service
 }
 
-func NewHandle(service *Service) *Hanlde {
-	return &Hanlde{service: service}
+func NewHandle(service *Service) *Hanlder {
+	return &Hanlder{service: service}
 }
 
-func (h *Hanlde) CreateCategory(context *gin.Context) {
+// CreateCategory tạo mới một category.
+//
+//	@Summary		Tạo category
+//	@Description	Tạo mới một category
+//	@Tags			category
+//	@Accept			json
+//	@Produce		json
+//	@Security		BearerAuth
+//	@Param			body	body		Category	true	"Thông tin category"
+//	@Success		201		{object}	response.BaseResponse
+//	@Failure		400		{object}	response.BaseResponse
+//	@Router			/category/create [post]
+func (h *Hanlder) CreateCategory(context *gin.Context) {
 	var request Category
 	if err := context.ShouldBindJSON(&request); err != nil {
 		context.JSON(http.StatusBadRequest, response.BaseResponse{
@@ -43,7 +55,22 @@ func (h *Hanlde) CreateCategory(context *gin.Context) {
 
 }
 
-func (h *Hanlde) GetAllCategory(context *gin.Context) {
+// GetAllCategory trả danh sách category có phân trang.
+//
+//	@Summary		Danh sách category
+//	@Description	Lấy danh sách category có phân trang, lọc theo khoảng thời gian tạo
+//	@Tags			category
+//	@Produce		json
+//	@Security		BearerAuth
+//	@Param			page		query		int		false	"Trang"		default(1)
+//	@Param			limit		query		int		false	"Số lượng"	default(10)
+//	@Param			search		query		string	false	"Từ khoá"
+//	@Param			form_date	query		string	false	"Từ ngày (2006-01-02 15:04:05)"
+//	@Param			to_date		query		string	false	"Đến ngày (2006-01-02 15:04:05)"
+//	@Success		200			{object}	response.BaseResponse
+//	@Failure		400			{object}	response.BaseResponse
+//	@Router			/category/categories [get]
+func (h *Hanlder) GetAllCategory(context *gin.Context) {
 	var queryParams base.QueryParams
 	if err := context.ShouldBindQuery(&queryParams); err != nil {
 		context.JSON(http.StatusBadRequest, response.BaseResponse{

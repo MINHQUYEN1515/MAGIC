@@ -10,8 +10,18 @@ import (
 	"magic/backend/internal/database"
 	"magic/backend/internal/di"
 	"magic/backend/internal/server"
+
+	_ "magic/backend/docs" // swagger generated docs
 )
 
+// @title						Magic API
+// @version						1.0
+// @description					API backend cho hệ thống Magic (auth, spa, category, product).
+// @BasePath					/api/v1
+// @securityDefinitions.apikey	BearerAuth
+// @in							header
+// @name						Authorization
+// @description					Nhập "Bearer <token>"
 func main() {
 	if err := run(); err != nil {
 		slog.Error("server dừng do lỗi", "err", err)

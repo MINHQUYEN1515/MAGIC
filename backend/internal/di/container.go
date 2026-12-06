@@ -11,6 +11,7 @@ import (
 	"magic/backend/internal/modules/auth"
 	"magic/backend/internal/modules/category"
 	"magic/backend/internal/modules/health"
+	"magic/backend/internal/modules/product"
 	"magic/backend/internal/modules/service_spa"
 	"magic/backend/internal/modules/user"
 	"magic/backend/pkg/token"
@@ -44,7 +45,12 @@ type Container struct {
 	// Module category
 	CategoryRepository *category.Repository
 	CategoryService    *category.Service
-	CategoryHandler    *category.Hanlde
+	CategoryHandler    *category.Hanlder
+
+	// Module product
+	ProductRepository *product.Repository
+	ProductService    *product.Service
+	ProductHandler    *product.Handler
 }
 
 func NewContainer(cfg *config.Config, db *gorm.DB) *Container {
@@ -76,6 +82,11 @@ func NewContainer(cfg *config.Config, db *gorm.DB) *Container {
 	c.CategoryRepository = category.NewRepository(db)
 	c.CategoryService = category.NewService(c.CategoryRepository)
 	c.CategoryHandler = category.NewHandle(c.CategoryService)
+
+	// Module product
+	c.ProductRepository = product.NewRepository(db)
+	c.ProductService = product.NewService(c.ProductRepository)
+	c.ProductHandler = product.NewHandle(c.ProductService)
 
 	return c
 }

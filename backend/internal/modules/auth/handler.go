@@ -23,7 +23,18 @@ type registerRequest struct {
 	Password string `json:"password" binding:"required,min=8,max=72"` // bcrypt chỉ nhận tối đa 72 byte
 }
 
-// Register: POST /api/v1/auth/register  {"name", "email", "password"}
+// Register tạo tài khoản mới.
+//
+//	@Summary		Đăng ký
+//	@Description	Tạo tài khoản mới bằng email và mật khẩu
+//	@Tags			auth
+//	@Accept			json
+//	@Produce		json
+//	@Param			body	body		registerRequest	true	"Thông tin đăng ký"
+//	@Success		201		{object}	map[string]any
+//	@Failure		400		{object}	map[string]any
+//	@Failure		409		{object}	map[string]any
+//	@Router			/auth/register [post]
 func (h *Handler) Register(c *gin.Context) {
 	var req registerRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -50,7 +61,18 @@ type loginRequest struct {
 	Password string `json:"password" binding:"required"`
 }
 
-// Login: POST /api/v1/auth/login  {"email", "password"}
+// Login đăng nhập bằng email và mật khẩu.
+//
+//	@Summary		Đăng nhập
+//	@Description	Đăng nhập bằng email và mật khẩu, trả về JWT
+//	@Tags			auth
+//	@Accept			json
+//	@Produce		json
+//	@Param			body	body		loginRequest	true	"Thông tin đăng nhập"
+//	@Success		200		{object}	map[string]any
+//	@Failure		400		{object}	map[string]any
+//	@Failure		401		{object}	map[string]any
+//	@Router			/auth/login [post]
 func (h *Handler) Login(c *gin.Context) {
 	var req loginRequest
 	if err := c.ShouldBindJSON(&req); err != nil {

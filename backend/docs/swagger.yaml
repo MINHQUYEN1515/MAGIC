@@ -1,0 +1,342 @@
+basePath: /api/v1
+definitions:
+  auth.loginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  auth.registerRequest:
+    properties:
+      email:
+        maxLength: 255
+        type: string
+      name:
+        maxLength: 255
+        type: string
+      password:
+        description: bcrypt chỉ nhận tối đa 72 byte
+        maxLength: 72
+        minLength: 8
+        type: string
+    required:
+    - email
+    - name
+    - password
+    type: object
+  category.Category:
+    type: object
+  constants.Role:
+    enum:
+    - admin
+    - user
+    type: string
+    x-enum-varnames:
+    - RoleAdmin
+    - RoleUser
+  product.Product:
+    type: object
+  response.BaseResponse:
+    properties:
+      message:
+        type: string
+      response: {}
+      status:
+        type: integer
+    type: object
+  service_spa.ServiceSpaModel:
+    type: object
+  user.User:
+    properties:
+      avatar:
+        type: string
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      permissions:
+        items:
+          type: string
+        type: array
+      role:
+        $ref: '#/definitions/constants.Role'
+      updated_at:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: API backend cho hệ thống Magic (auth, spa, category, product).
+  title: Magic API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Đăng nhập bằng email và mật khẩu, trả về JWT
+      parameters:
+      - description: Thông tin đăng nhập
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.loginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Đăng nhập
+      tags:
+      - auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Tạo tài khoản mới bằng email và mật khẩu
+      parameters:
+      - description: Thông tin đăng ký
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.registerRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Đăng ký
+      tags:
+      - auth
+  /category/categories:
+    get:
+      description: Lấy danh sách category có phân trang, lọc theo khoảng thời gian
+        tạo
+      parameters:
+      - default: 1
+        description: Trang
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Số lượng
+        in: query
+        name: limit
+        type: integer
+      - description: Từ khoá
+        in: query
+        name: search
+        type: string
+      - description: Từ ngày (2006-01-02 15:04:05)
+        in: query
+        name: form_date
+        type: string
+      - description: Đến ngày (2006-01-02 15:04:05)
+        in: query
+        name: to_date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.BaseResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.BaseResponse'
+      security:
+      - BearerAuth: []
+      summary: Danh sách category
+      tags:
+      - category
+  /category/create:
+    post:
+      consumes:
+      - application/json
+      description: Tạo mới một category
+      parameters:
+      - description: Thông tin category
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/category.Category'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.BaseResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.BaseResponse'
+      security:
+      - BearerAuth: []
+      summary: Tạo category
+      tags:
+      - category
+  /me:
+    get:
+      description: Lấy thông tin người dùng đang đăng nhập (theo JWT)
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/user.User'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Thông tin cá nhân
+      tags:
+      - user
+  /product/create:
+    post:
+      consumes:
+      - application/json
+      description: Tạo mới một product
+      parameters:
+      - description: Thông tin product
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/product.Product'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.BaseResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.BaseResponse'
+      security:
+      - BearerAuth: []
+      summary: Tạo product
+      tags:
+      - product
+  /product/products:
+    get:
+      description: Lấy danh sách product có phân trang, lọc theo khoảng thời gian
+        tạo
+      parameters:
+      - default: 1
+        description: Trang
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Số lượng
+        in: query
+        name: limit
+        type: integer
+      - description: Từ khoá
+        in: query
+        name: search
+        type: string
+      - description: Từ ngày (2006-01-02 15:04:05)
+        in: query
+        name: form_date
+        type: string
+      - description: Đến ngày (2006-01-02 15:04:05)
+        in: query
+        name: to_date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.BaseResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.BaseResponse'
+      security:
+      - BearerAuth: []
+      summary: Danh sách product
+      tags:
+      - product
+  /spa/create:
+    post:
+      consumes:
+      - application/json
+      description: Tạo mới một dịch vụ spa
+      parameters:
+      - description: Thông tin dịch vụ
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/service_spa.ServiceSpaModel'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.BaseResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.BaseResponse'
+      security:
+      - BearerAuth: []
+      summary: Tạo dịch vụ spa
+      tags:
+      - spa
+securityDefinitions:
+  BearerAuth:
+    description: Nhập "Bearer <token>"
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

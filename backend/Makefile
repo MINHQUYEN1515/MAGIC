@@ -1,4 +1,4 @@
-.PHONY: run build test db-up db-down tidy
+.PHONY: run build test db-up db-down tidy swagger
 
 run:
 	go run ./cmd/api
@@ -17,3 +17,6 @@ db-down:
 
 tidy:
 	go mod tidy
+
+swagger:
+	swag init -g cmd/api/main.go -o docs

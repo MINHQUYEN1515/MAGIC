@@ -3,6 +3,7 @@ package database
 import (
 	"gorm.io/gorm"
 
+	"magic/backend/internal/modules/category"
 	"magic/backend/internal/modules/service_spa"
 	"magic/backend/internal/modules/user"
 )
@@ -12,5 +13,6 @@ func Migrate(db *gorm.DB) error {
 	return db.AutoMigrate(
 		&user.User{},
 		&service_spa.ServiceSpaModel{},
+		&category.Category{},
 	)
 }
