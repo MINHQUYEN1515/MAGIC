@@ -50,6 +50,41 @@ describe('ProductListPage', () => {
     expect(screen.queryByRole('navigation', { name: 'Danh mục sản phẩm' })).not.toBeInTheDocument();
   });
 
+  it('bấm danh mục thì lọc sản phẩm theo danh mục đó, "Tất cả" bỏ lọc', async () => {
+    const execute = vi.fn<ListProducts['execute']>(({ categoryId } = {}) =>
+      Promise.resolve(aPage([aProduct({ name: categoryId ? 'Loa JBL' : 'Laptop HP' })])),
+    );
+    renderPage(fakeListProducts(execute));
+    const user = userEvent.setup();
+    const nav = await screen.findByRole('navigation', { name: 'Danh mục sản phẩm' });
+
+    await user.click(within(nav).getByRole('link', { name: 'Âm thanh' }));
+
+    expect(await screen.findByRole('heading', { name: 'Loa JBL' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Âm thanh' })).toBeInTheDocument();
+    expect(execute).toHaveBeenLastCalledWith({ page: 1, search: '', categoryId: 3 });
+    expect(within(nav).getByRole('link', { name: 'Âm thanh' })).toHaveAttribute('aria-current', 'page');
+
+    await user.click(within(nav).getByRole('link', { name: 'Tất cả' }));
+
+    expect(await screen.findByRole('heading', { name: 'Laptop HP' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Tất cả sản phẩm' })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Tất cả' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('danh mục trống thì báo và cho quay về tất cả; mã danh mục sai thì xem tất cả', async () => {
+    const execute = vi.fn<ListProducts['execute']>(() => Promise.resolve(aPage([])));
+    const { unmount } = renderPage(fakeListProducts(execute), '/?category=3');
+
+    expect(await screen.findByText('Danh mục này chưa có sản phẩm.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Xem tất cả sản phẩm' })).toHaveAttribute('href', '/');
+    unmount();
+
+    renderPage(fakeListProducts(execute), '/?category=abc');
+    expect(await screen.findByText('Chưa có sản phẩm nào.')).toBeInTheDocument();
+    expect(execute).toHaveBeenLastCalledWith({ page: 1, search: '', categoryId: undefined });
+  });
+
   it('"Xem thêm" tải trang kế tiếp và ẩn đi khi hết dữ liệu', async () => {
     const execute = vi.fn<ListProducts['execute']>(({ page = 1 } = {}) =>
       // Trang 2 trả total = 0 giống backend hiện tại: không được làm sai số đếm.

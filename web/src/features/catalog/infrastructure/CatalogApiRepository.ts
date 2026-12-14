@@ -15,9 +15,10 @@ export class CatalogApiRepository implements CatalogRepository {
     this.http = http;
   }
 
-  async listProducts({ page, limit, search }: ProductQuery): Promise<Page<Product>> {
+  async listProducts({ page, limit, search, categoryId }: ProductQuery): Promise<Page<Product>> {
     const qs = new URLSearchParams({ page: String(page), limit: String(limit) });
     if (search) qs.set('search', search);
+    if (categoryId) qs.set('category_id', String(categoryId));
     const res = await this.http.get<ApiResponse<PageDto<ProductDto>>>(`/product/products?${qs}`);
     return toPage(res.response, toProduct);
   }

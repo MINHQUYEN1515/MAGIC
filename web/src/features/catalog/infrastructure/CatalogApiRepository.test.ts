@@ -70,6 +70,14 @@ describe('CatalogApiRepository', () => {
     expect(calledUrl(http).searchParams.get('search')).toBe('iPhone 16');
   });
 
+  it('lọc theo danh mục bằng category_id', async () => {
+    const http = fakeHttp({ items: [], page: 1, limit: 20, total: 0 });
+
+    await new CatalogApiRepository(http).listProducts({ page: 1, limit: 20, categoryId: 28 });
+
+    expect(Object.fromEntries(calledUrl(http).searchParams)).toEqual({ page: '1', limit: '20', category_id: '28' });
+  });
+
   it('coi "items": null và "image_url": null là rỗng', async () => {
     const empty = await new CatalogApiRepository(fakeHttp({ items: null, page: 1, limit: 20, total: 0 })).listProducts({
       page: 1,

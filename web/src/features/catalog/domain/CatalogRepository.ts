@@ -6,6 +6,7 @@ export type ProductQuery = {
   page: number;
   limit: number;
   search?: string; // tìm theo tên sản phẩm
+  categoryId?: number;
 };
 
 export interface CatalogRepository {

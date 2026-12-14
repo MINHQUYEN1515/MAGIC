@@ -5,6 +5,7 @@ import (
 	"magic/backend/pkg/constants"
 	"magic/backend/pkg/response"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
@@ -71,6 +72,7 @@ func (h *Handler) CreateProduct(context *gin.Context) {
 //	@Router			/product/products [get]
 func (h *Handler) GetAllProduct(context *gin.Context) {
 	var queryParams base.QueryParams
+	var categoryId *int
 	if err := context.ShouldBindQuery(&queryParams); err != nil {
 		context.JSON(http.StatusBadRequest, response.BaseResponse{
 			Status:   http.StatusBadRequest,
@@ -79,7 +81,21 @@ func (h *Handler) GetAllProduct(context *gin.Context) {
 		})
 		return
 	}
-	products, total, err := h.service.GetAllProduct(queryParams.Page, queryParams.Limit, queryParams.FromDate, queryParams.ToDate, &queryParams.Search)
+	if value := context.Query("category_id"); value != "" {
+		id, err := strconv.Atoi(value)
+		if err != nil {
+			context.JSON(http.StatusBadRequest, response.BaseResponse{
+				Status:   http.StatusBadRequest,
+				Message:  "category_id phải là số nguyên",
+				Response: nil,
+			})
+			return
+		}
+
+		categoryId = &id
+	}
+
+	products, total, err := h.service.GetAllProduct(queryParams.Page, queryParams.Limit, queryParams.FromDate, queryParams.ToDate, &queryParams.Search, categoryId)
 	if err != nil {
 		context.JSON(http.StatusInternalServerError, response.BaseResponse{
 			Status:   http.StatusInternalServerError,

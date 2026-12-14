@@ -14,7 +14,8 @@ const SKELETONS = Array.from({ length: 10 }, (_, i) => i);
 export function ProductListPage() {
   const [params] = useSearchParams();
   const search = params.get('q')?.trim() ?? '';
-  const products = useProducts(search);
+  const categoryId = toCategoryId(params.get('category'));
+  const products = useProducts(search, categoryId);
   // Danh mục lỗi thì vẫn xem/mua hàng bình thường.
   const { data: categories, isPending: categoriesLoading } = useCategories();
   const cart = useCart();
@@ -26,10 +27,16 @@ export function ProductListPage() {
   return (
     <section className="shop">
       <div className="shop-inner">
-        {!search && <CategoryStrip categories={categories} loading={categoriesLoading} />}
+        {!search && <CategoryStrip categories={categories} loading={categoriesLoading} activeId={categoryId} />}
 
         <header className="shop-head">
-          <h1>{search ? `Kết quả tìm kiếm “${search}”` : 'Tất cả sản phẩm'}</h1>
+          <h1>
+            {search
+              ? `Kết quả tìm kiếm “${search}”`
+              : categoryId
+                ? (categoryName.get(categoryId) ?? 'Danh mục')
+                : 'Tất cả sản phẩm'}
+          </h1>
           {products.data && items.length > 0 && (
             <p className="muted">
               Đang xem {items.length.toLocaleString('vi-VN')} / {Math.max(total, items.length).toLocaleString('vi-VN')}{' '}
@@ -52,9 +59,13 @@ export function ProductListPage() {
         ) : items.length === 0 ? (
           <div className="shop-state">
             <p className="muted">
-              {search ? `Không tìm thấy sản phẩm nào cho “${search}”.` : 'Chưa có sản phẩm nào.'}
+              {search
+                ? `Không tìm thấy sản phẩm nào cho “${search}”.`
+                : categoryId
+                  ? 'Danh mục này chưa có sản phẩm.'
+                  : 'Chưa có sản phẩm nào.'}
             </p>
-            {search && (
+            {(search || categoryId) && (
               <Link to="/" className="btn btn-outline">
                 Xem tất cả sản phẩm
               </Link>
@@ -92,6 +103,12 @@ export function ProductListPage() {
       </div>
     </section>
   );
+}
+
+// `?category=` lấy từ URL: chỉ nhận số nguyên dương, còn lại coi như xem tất cả.
+function toCategoryId(raw: string | null): number | undefined {
+  const id = Number(raw);
+  return raw && Number.isSafeInteger(id) && id > 0 ? id : undefined;
 }
 
 // Phân trang bằng offset có thể trả trùng sản phẩm giữa hai trang (dữ liệu đổi giữa hai lần gọi).
