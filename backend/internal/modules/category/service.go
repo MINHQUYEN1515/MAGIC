@@ -16,6 +16,6 @@ func NewService(repo *Repository) *Service {
 	}
 }
 
-func (service *Service) GetAllCategory(Page int, Limit int, FromDate *time.Time, ToDate *time.Time) ([]Category, int, error) {
-	return service.repo.GetAllCategories(Page, Limit, FromDate, ToDate)
+func (service *Service) GetAllCategory(Page int, Limit int, FromDate *time.Time, ToDate *time.Time, Name *string) ([]Category, int, error) {
+	return service.repo.GetAllCategories(Page, Limit, FromDate, ToDate, Name)
 }

@@ -15,18 +15,24 @@ func NewRepository(db *gorm.DB) *Repository {
 	return &Repository{Base: base.NewBase[Category, int](db)}
 }
 
-func (r *Repository) GetAllCategories(Page int, Limit int, FromDate *time.Time, ToDate *time.Time) ([]Category, int, error) {
+func (repo *Repository) GetAllCategories(page, limit int, from, to *time.Time, name *string) ([]Category, int, error) {
 	var categories []Category
-	var total int
-	err := r.DB.Raw("Select * from categories where created_at between ? and ? limit ? offset ? and deleted_at is null", FromDate, ToDate, Limit, (Page-1)*Limit).Scan(&categories).Error
+	var total int64
+	query := repo.DB.Model(&Category{}).Where("deleted_at is null")
+	if from != nil && to != nil {
+		query = query.Where("created_at BETWEEN ? AND ?", from, to)
+	}
+	if name != nil {
+		query = query.Where("name LIKE ?", "%"+*name+"%")
+	}
+	err := query.Limit(limit).Offset((page - 1) * limit).Find(&categories).Error
 	if err != nil {
 		return nil, 0, err
 	}
-	err = r.DB.Raw(`
-	Select count(*) from categories where deleted_at is null
-	`).Scan(&total).Error
+
+	err = query.Count(&total).Error
 	if err != nil {
 		return nil, 0, err
 	}
-	return categories, total, nil
+	return categories, int(total), nil
 }

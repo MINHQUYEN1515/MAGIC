@@ -7,6 +7,11 @@ import { Register } from '@/features/auth/application/Register';
 import type { TokenStore } from '@/features/auth/domain/TokenStore';
 import { AuthApiRepository } from '@/features/auth/infrastructure/AuthApiRepository';
 import { StorageTokenStore } from '@/features/auth/infrastructure/StorageTokenStore';
+import type { CartStore } from '@/features/cart/domain/CartStore';
+import { StorageCartStore } from '@/features/cart/infrastructure/StorageCartStore';
+import { ListCategories } from '@/features/catalog/application/ListCategories';
+import { ListProducts } from '@/features/catalog/application/ListProducts';
+import { CatalogApiRepository } from '@/features/catalog/infrastructure/CatalogApiRepository';
 import { GetCurrentUser } from '@/features/user/application/GetCurrentUser';
 import { UserApiRepository } from '@/features/user/infrastructure/UserApiRepository';
 
@@ -17,6 +22,9 @@ export type Container = {
   register: Register;
   logout: Logout;
   getCurrentUser: GetCurrentUser;
+  listProducts: ListProducts;
+  listCategories: ListCategories;
+  cartStore: CartStore;
 };
 
 type Options = {
@@ -36,6 +44,7 @@ export function createContainer({ onUnauthorized }: Options = {}): Container {
 
   const authRepo = new AuthApiRepository(http);
   const userRepo = new UserApiRepository(http);
+  const catalogRepo = new CatalogApiRepository(http);
 
   return {
     tokenStore,
@@ -43,5 +52,8 @@ export function createContainer({ onUnauthorized }: Options = {}): Container {
     register: new Register(authRepo, tokenStore),
     logout: new Logout(tokenStore),
     getCurrentUser: new GetCurrentUser(userRepo),
+    listProducts: new ListProducts(catalogRepo),
+    listCategories: new ListCategories(catalogRepo),
+    cartStore: new StorageCartStore(browserStorage),
   };
 }

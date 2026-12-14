@@ -80,7 +80,7 @@ func (h *Hanlder) GetAllCategory(context *gin.Context) {
 		})
 		return
 	}
-	categories, total, err := h.service.GetAllCategory(queryParams.Page, queryParams.Limit, queryParams.FromDate, queryParams.ToDate)
+	categories, total, err := h.service.GetAllCategory(queryParams.Page, queryParams.Limit, queryParams.FromDate, queryParams.ToDate, &queryParams.Search)
 	if err != nil {
 		context.JSON(http.StatusInternalServerError, response.BaseResponse{
 			Status:   http.StatusInternalServerError,

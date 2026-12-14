@@ -23,18 +23,6 @@ type registerRequest struct {
 	Password string `json:"password" binding:"required,min=8,max=72"` // bcrypt chỉ nhận tối đa 72 byte
 }
 
-// Register tạo tài khoản mới.
-//
-//	@Summary		Đăng ký
-//	@Description	Tạo tài khoản mới bằng email và mật khẩu
-//	@Tags			auth
-//	@Accept			json
-//	@Produce		json
-//	@Param			body	body		registerRequest	true	"Thông tin đăng ký"
-//	@Success		201		{object}	map[string]any
-//	@Failure		400		{object}	map[string]any
-//	@Failure		409		{object}	map[string]any
-//	@Router			/auth/register [post]
 func (h *Handler) Register(c *gin.Context) {
 	var req registerRequest
 	if err := c.ShouldBindJSON(&req); err != nil {

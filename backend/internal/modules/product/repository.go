@@ -15,18 +15,22 @@ func NewRepository(db *gorm.DB) *Repository {
 	return &Repository{Base: base.NewBase[Product, int](db)}
 }
 
-func (repo *Repository) GetAllProduct(page, limit int, from, to *time.Time) ([]Product, int, error) {
+func (repo *Repository) GetAllProduct(page, limit int, from, to *time.Time, name *string) ([]Product, int, error) {
 	var products []Product
 	var total int64
-
-	err := repo.DB.Raw(`SELECT * FROM products
-	 WHERE created_at BETWEEN ? AND ? LIMIT ? OFFSET ? and deleted_at IS NULL`,
-		from, to, limit, (page-1)*limit).Scan(&products).Error
+	query := repo.DB.Model(&Product{}).Where("deleted_at is null")
+	if from != nil && to != nil {
+		query = query.Where("created_at BETWEEN ? AND ?", from, to)
+	}
+	if name != nil {
+		query = query.Where("name LIKE ?", "%"+*name+"%")
+	}
+	err := query.Limit(limit).Offset((page - 1) * limit).Find(&products).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	err = repo.DB.Raw(`SELECT COUNT(*) FROM products WHERE created_at BETWEEN ? AND ?`, from, to).Scan(&total).Error
+	err = query.Count(&total).Error
 	if err != nil {
 		return nil, 0, err
 	}

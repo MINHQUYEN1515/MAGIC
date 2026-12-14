@@ -16,6 +16,6 @@ func NewService(repo *Repository) *Service {
 	}
 }
 
-func (service *Service) GetAllProduct(page, limit int, from, to *time.Time) ([]Product, int, error) {
-	return service.repo.GetAllProduct(page, limit, from, to)
+func (service *Service) GetAllProduct(page, limit int, from, to *time.Time, name *string) ([]Product, int, error) {
+	return service.repo.GetAllProduct(page, limit, from, to, name)
 }

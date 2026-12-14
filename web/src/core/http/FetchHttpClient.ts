@@ -37,8 +37,9 @@ export class FetchHttpClient implements HttpClient {
     const data: unknown = res.status === 204 ? undefined : await res.json().catch(() => undefined);
     if (!res.ok) {
       if (res.status === 401) this.opts.onUnauthorized?.();
-      // Backend trả lỗi dạng {"error": "..."}
-      const message = (data as { error?: string } | undefined)?.error ?? `Lỗi HTTP ${res.status}`;
+      // Backend trả lỗi dạng {"error": "..."} (auth, user) hoặc {"message": "..."} (BaseResponse: category, product…)
+      const body = data as { error?: string; message?: string } | undefined;
+      const message = body?.error ?? body?.message ?? `Lỗi HTTP ${res.status}`;
       throw new HttpError(res.status, message);
     }
     return data as T;

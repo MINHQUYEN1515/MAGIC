@@ -9,5 +9,5 @@ import (
 func categoryRoutes(api *gin.RouterGroup, c *di.Container) {
 	routes := api.Group("/category")
 	routes.POST("/create", c.RequireAuth, c.CategoryHandler.CreateCategory)
-	routes.GET("/categories", c.RequireAuth, c.CategoryHandler.GetAllCategory)
+	routes.GET("/categories", c.CategoryHandler.GetAllCategory)
 }

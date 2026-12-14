@@ -53,6 +53,7 @@ func (h *Handler) CreateProduct(context *gin.Context) {
 		Response: request, // đã có ID, created_at do GORM điền vào
 	})
 }
+
 // GetAllProduct trả danh sách product có phân trang.
 //
 //	@Summary		Danh sách product
@@ -78,7 +79,7 @@ func (h *Handler) GetAllProduct(context *gin.Context) {
 		})
 		return
 	}
-	products, total, err := h.service.GetAllProduct(queryParams.Page, queryParams.Limit, queryParams.FromDate, queryParams.ToDate)
+	products, total, err := h.service.GetAllProduct(queryParams.Page, queryParams.Limit, queryParams.FromDate, queryParams.ToDate, &queryParams.Search)
 	if err != nil {
 		context.JSON(http.StatusInternalServerError, response.BaseResponse{
 			Status:   http.StatusInternalServerError,
