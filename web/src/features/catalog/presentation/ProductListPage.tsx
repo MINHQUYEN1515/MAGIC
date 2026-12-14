@@ -4,6 +4,7 @@ import { errorMessage } from '@/core/http/HttpError';
 import { useCart } from '@/features/cart/presentation/useCart';
 import { Button } from '@/shared/ui/Button';
 import type { Product } from '../domain/Product';
+import { CategoryStrip } from './CategoryStrip';
 import { ProductCard } from './ProductCard';
 import { useCategories } from './useCategories';
 import { useProducts } from './useProducts';
@@ -14,8 +15,8 @@ export function ProductListPage() {
   const [params] = useSearchParams();
   const search = params.get('q')?.trim() ?? '';
   const products = useProducts(search);
-  // Danh mục chỉ để hiện tên trên thẻ: lỗi thì vẫn xem/mua hàng bình thường.
-  const { data: categories } = useCategories();
+  // Danh mục lỗi thì vẫn xem/mua hàng bình thường.
+  const { data: categories, isPending: categoriesLoading } = useCategories();
   const cart = useCart();
 
   const categoryName = useMemo(() => new Map(categories?.map((c) => [c.id, c.name])), [categories]);
@@ -25,6 +26,8 @@ export function ProductListPage() {
   return (
     <section className="shop">
       <div className="shop-inner">
+        {!search && <CategoryStrip categories={categories} loading={categoriesLoading} />}
+
         <header className="shop-head">
           <h1>{search ? `Kết quả tìm kiếm “${search}”` : 'Tất cả sản phẩm'}</h1>
           {products.data && items.length > 0 && (

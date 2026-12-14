@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { aCategory, aPage, aProduct, memoryCartStore } from '@/agent/fixtures';
 import { renderWithProviders } from '@/agent/renderWithProviders';
@@ -33,8 +33,21 @@ describe('ProductListPage', () => {
     expect(screen.getByRole('heading', { name: 'Tất cả sản phẩm' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Loa JBL' })).toBeInTheDocument();
     expect(screen.getByText(vnd(1990000))).toBeInTheDocument();
-    expect(await screen.findByText('Âm thanh')).toBeInTheDocument();
+    expect(await within(screen.getByRole('article')).findByText('Âm thanh')).toBeInTheDocument();
     expect(screen.getByText('Đang xem 1 / 7.392 sản phẩm')).toBeInTheDocument();
+  });
+
+  it('hiện dải danh mục ở trang chủ, ẩn khi đang tìm kiếm', async () => {
+    const listProducts = fakeListProducts(() => Promise.resolve(aPage([aProduct({ name: 'Loa JBL', categoryId: 1 })])));
+    const { unmount } = renderPage(listProducts);
+
+    const nav = await screen.findByRole('navigation', { name: 'Danh mục sản phẩm' });
+    expect(within(nav).getByText('Âm thanh')).toBeInTheDocument();
+    unmount();
+
+    renderPage(listProducts, '/?q=loa');
+    expect(await screen.findByRole('heading', { name: 'Loa JBL' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Danh mục sản phẩm' })).not.toBeInTheDocument();
   });
 
   it('"Xem thêm" tải trang kế tiếp và ẩn đi khi hết dữ liệu', async () => {
@@ -96,6 +109,7 @@ describe('ProductListPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Loa JBL' })).toBeInTheDocument();
     expect(screen.queryByText('lỗi danh mục')).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Danh mục sản phẩm' })).not.toBeInTheDocument();
   });
 
   it('hiển thị lỗi từ backend và cho thử lại', async () => {

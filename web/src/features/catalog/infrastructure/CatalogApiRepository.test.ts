@@ -14,7 +14,7 @@ const productDto = {
   name: 'Windows 11 Pro',
   description: '',
   price: 5590000,
-  image_url: ['https://cdn/a.png'],
+  image_url: { image1: 'https://cdn/a.png' },
   category_id: 8,
 };
 
@@ -36,6 +36,30 @@ describe('CatalogApiRepository', () => {
       limit: 20,
       total: 7392,
     });
+  });
+
+  it('xếp ảnh jsonb theo số trong khoá và bỏ giá trị rỗng', async () => {
+    const image_url = { image10: 'https://cdn/10.png', image2: 'https://cdn/2.png', image1: 'https://cdn/1.png', image3: '' };
+    const http = fakeHttp({ items: [{ ...productDto, image_url }], page: 1, limit: 20, total: 1 });
+
+    const page = await new CatalogApiRepository(http).listProducts({ page: 1, limit: 20 });
+
+    expect(page.items[0]?.imageUrls).toEqual(['https://cdn/1.png', 'https://cdn/2.png', 'https://cdn/10.png']);
+  });
+
+  it('lấy danh mục với ảnh dạng mảng text[]', async () => {
+    const http = fakeHttp({
+      items: [{ ...productDto, id: 28, name: 'Laptop', image_url: ['https://cdn/laptop.png'] }],
+      page: 1,
+      limit: 100,
+      total: 61,
+    });
+
+    const categories = await new CatalogApiRepository(http).listCategories();
+
+    expect(calledUrl(http).pathname).toBe('/category/categories');
+    expect(Object.fromEntries(calledUrl(http).searchParams)).toEqual({ page: '1', limit: '100' });
+    expect(categories).toEqual([{ id: 28, name: 'Laptop', imageUrls: ['https://cdn/laptop.png'] }]);
   });
 
   it('gửi từ khoá tìm kiếm khi có', async () => {
