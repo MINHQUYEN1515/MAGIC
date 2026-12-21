@@ -25,12 +25,13 @@ export function ProductCard({ product, categoryName, inCart, onAdd }: Props) {
           {product.name}
         </h3>
         <p className="product-price">{formatVnd(product.price)}</p>
-        <Button onClick={onAdd} aria-label={`Thêm vào giỏ: ${product.name}`}>
-          Thêm vào giỏ
-        </Button>
+        {/* Luôn giữ chỗ một dòng để thêm vào giỏ không làm xô lệch thẻ. */}
         <p className="product-incart" aria-live="polite">
           {inCart > 0 ? `Đã có ${inCart} trong giỏ` : ''}
         </p>
+        <Button onClick={onAdd} aria-label={`Thêm vào giỏ: ${product.name}`}>
+          Thêm vào giỏ
+        </Button>
       </div>
     </article>
   );

@@ -73,17 +73,19 @@ function SearchBox({ initial }: { initial: string }) {
 
   return (
     <form role="search" className="search" onSubmit={onSubmit}>
+      {/* Kính lúp chỉ để trang trí, gửi bằng phím Enter/nút "Tìm" trên bàn phím (search-fields). */}
+      <span className="search-icon">
+        <SearchIcon width={18} height={18} />
+      </span>
       <input
         type="search"
+        enterKeyHint="search"
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder="Bạn muốn tìm gì hôm nay?"
         aria-label="Tìm sản phẩm"
         maxLength={100}
       />
-      <button type="submit" aria-label="Tìm kiếm">
-        <SearchIcon />
-      </button>
     </form>
   );
 }

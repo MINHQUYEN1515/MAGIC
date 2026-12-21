@@ -6,11 +6,12 @@ import (
 	"magic/backend/pkg/constants"
 	"time"
 
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
 type ID interface {
-	~int | ~int32 | ~int64 | ~uint | ~uint32 | ~uint64
+	~int | ~int32 | ~int64 | ~uint | ~uint32 | ~uint64 | uuid.UUID
 }
 
 // Base cài sẵn CRUD cho model T có khoá chính kiểu K.

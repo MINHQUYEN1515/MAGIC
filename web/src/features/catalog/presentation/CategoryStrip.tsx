@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { GridIcon } from '@/shared/ui/icons';
 import type { Category } from '../domain/Category';
 
 const SKELETONS = Array.from({ length: 8 }, (_, i) => i);
@@ -29,7 +30,7 @@ export function CategoryStrip({ categories, loading, activeId }: Props) {
         <li>
           <Link to="/" className="category-item" aria-current={activeId ? undefined : 'page'}>
             <span className="category-icon category-icon--all" aria-hidden="true">
-              ☰
+              <GridIcon width={26} height={26} />
             </span>
             <span className="category-name">Tất cả</span>
           </Link>
