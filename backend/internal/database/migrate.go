@@ -1,24 +1,27 @@
 package database
 
 import (
+	"embed"
+
 	"gorm.io/gorm"
 
-	"magic/backend/internal/modules/category"
-	"magic/backend/internal/modules/orders"
-	"magic/backend/internal/modules/orders_item"
-	"magic/backend/internal/modules/product"
-	"magic/backend/internal/modules/service_spa"
-	"magic/backend/internal/modules/user"
+	"github.com/pressly/goose/v3"
 )
+
+//go:embed migrations/*.sql
+var migrationFS embed.FS
 
 // Migrate tạo/cập nhật bảng cho các model. Module mới có bảng thì thêm model vào đây.
 func Migrate(db *gorm.DB) error {
-	return db.AutoMigrate(
-		&user.User{},
-		&service_spa.ServiceSpaModel{},
-		&category.Category{},
-		&product.Product{},
-		&orders.Orders{},
-		&orders_item.OrdersItem{},
-	)
+	sqlDB, err := db.DB()
+	if err != nil {
+		return err
+	}
+	goose.SetBaseFS(migrationFS)
+	if err := goose.SetDialect("postgres"); err != nil {
+		return err
+	}
+
+	return goose.Up(sqlDB, "migrations")
+
 }
