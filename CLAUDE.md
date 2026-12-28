@@ -43,7 +43,13 @@ make test                 # go test ./...
 go test ./pkg/token -run TestName            # single test
 ```
 
-Feature packages under `internal/modules/<name>/` hold only model/repository/service/handler — no wiring, no routes. All construction (clients, repos, services, handlers, `RequireAuth` middleware) lives in `internal/di/container.go` (`NewContainer`, built in `cmd/api/main.go`). Routes are declared centrally: `internal/routes/routes.go` calls one `<name>Routes(api, c)` per module, each in its own file `internal/routes/<name>.go`, using handlers from the container; protected routes add `c.RequireAuth`, and handlers read the user with `middleware.UserID(c)`. Tables are listed in `internal/database/migrate.go` (AutoMigrate at startup). `server.New(cfg, container)` only sets up Gin, CORS and mounts `routes.Register`. `pkg/` holds business-free clients (`token` JWT, `zalo` Graph API with `appsecret_proof`).
+Feature packages under `internal/modules/<name>/` hold only model/repository/service/handler — no wiring, no routes. Request structs (`CreateXRequest`, `ListXRequest`, with `binding` tags) are declared in the module's handler file, not in a separate file, and their `ToModel()` mapper lives in `model.go`; handlers bind those, never the GORM model, and models carry no `binding` tags. All construction (clients, repos, services, handlers, `RequireAuth` middleware) lives in `internal/di/container.go` (`NewContainer`, built in `cmd/api/main.go`). Routes are declared centrally: `internal/routes/routes.go` calls one `<name>Routes(api, c)` per module, each in its own file `internal/routes/<name>.go`, using handlers from the container; protected routes add `c.RequireAuth`, and handlers read the user with `middleware.UserID(c)`. Tables are listed in `internal/database/migrate.go` (AutoMigrate at startup). `server.New(cfg, container)` only sets up Gin, CORS and mounts `routes.Register`. `pkg/` holds business-free clients (`token` JWT, `zalo` Graph API with `appsecret_proof`).
+
+Rules when changing `backend/`:
+
+- Don't write code comments. The only exception is the swagger annotation block above a handler, because `make swagger` generates `docs/` from it.
+- Don't create new files unless asked; put the code in the module's existing files (request structs go in the handler file).
+- Don't write test files unless asked.
 
 Auth: `POST /api/v1/auth/register {name,email,password}` (201, 409 on duplicate email) and `POST /api/v1/auth/login {email,password}` (401 on bad credentials) both return `{token, user}`. Passwords are bcrypt (8–72 chars), emails trimmed + lowercased. `user.ZaloID`/`Email` are nullable unique pointers; duplicate detection relies on `TranslateError: true` in `database/postgres.go` (`gorm.ErrDuplicatedKey`). The old `POST /auth/zalo` (Graph API `/me` + `appsecret_proof`) is kept but unused by `web/`.
 

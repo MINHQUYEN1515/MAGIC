@@ -1,6 +1,6 @@
 basePath: /api/v1
 definitions:
-  auth.loginRequest:
+  auth.LoginRequest:
     properties:
       email:
         type: string
@@ -10,7 +10,7 @@ definitions:
     - email
     - password
     type: object
-  auth.registerRequest:
+  auth.RegisterRequest:
     properties:
       email:
         maxLength: 255
@@ -28,7 +28,18 @@ definitions:
     - name
     - password
     type: object
-  category.Category:
+  category.CreateCategoryRequest:
+    properties:
+      image_url:
+        additionalProperties:
+          type: string
+        type: object
+      name:
+        maxLength: 255
+        type: string
+    required:
+    - image_url
+    - name
     type: object
   constants.Role:
     enum:
@@ -38,7 +49,27 @@ definitions:
     x-enum-varnames:
     - RoleAdmin
     - RoleUser
-  product.Product:
+  product.CreateProductRequest:
+    properties:
+      category_id:
+        minimum: 1
+        type: integer
+      description:
+        type: string
+      image_url:
+        additionalProperties:
+          type: string
+        type: object
+      name:
+        maxLength: 255
+        type: string
+      price:
+        type: number
+    required:
+    - category_id
+    - image_url
+    - name
+    - price
     type: object
   response.BaseResponse:
     properties:
@@ -48,7 +79,26 @@ definitions:
       status:
         type: integer
     type: object
-  service_spa.ServiceSpaModel:
+  service_spa.CreateServiceSpaRequest:
+    properties:
+      active:
+        type: boolean
+      price:
+        maximum: 9.999999999e+07
+        minimum: 0
+        type: number
+      service_name:
+        maxLength: 255
+        type: string
+      service_type:
+        maxLength: 255
+        type: string
+      url:
+        maxLength: 250
+        type: string
+    required:
+    - service_name
+    - service_type
     type: object
   user.User:
     properties:
@@ -88,7 +138,7 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/auth.loginRequest'
+          $ref: '#/definitions/auth.LoginRequest'
       produces:
       - application/json
       responses:
@@ -121,7 +171,7 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/auth.registerRequest'
+          $ref: '#/definitions/auth.RegisterRequest'
       produces:
       - application/json
       responses:
@@ -197,7 +247,7 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/category.Category'
+          $ref: '#/definitions/category.CreateCategoryRequest'
       produces:
       - application/json
       responses:
@@ -245,7 +295,7 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/product.Product'
+          $ref: '#/definitions/product.CreateProductRequest'
       produces:
       - application/json
       responses:
@@ -289,6 +339,11 @@ paths:
         in: query
         name: to_date
         type: string
+      - description: Lọc theo category
+        in: query
+        minimum: 1
+        name: category_id
+        type: integer
       produces:
       - application/json
       responses:
@@ -316,7 +371,7 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/service_spa.ServiceSpaModel'
+          $ref: '#/definitions/service_spa.CreateServiceSpaRequest'
       produces:
       - application/json
       responses:

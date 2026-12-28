@@ -10,3 +10,17 @@ type ServiceSpaModel struct {
 	Active      bool    `gorm:"default:true" json:"active"`
 	Price       float64 `gorm:"type:decimal(10,2)" json:"price"`
 }
+
+func (r CreateServiceSpaRequest) ToModel() *ServiceSpaModel {
+	active := true
+	if r.Active != nil {
+		active = *r.Active
+	}
+	return &ServiceSpaModel{
+		ServiceType: r.ServiceType,
+		ServiceName: r.ServiceName,
+		Url:         r.Url,
+		Active:      active,
+		Price:       r.Price,
+	}
+}

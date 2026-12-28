@@ -17,6 +17,11 @@ func NewHandle(service *Service) *Hanlder {
 	return &Hanlder{service: service}
 }
 
+type CreateCategoryRequest struct {
+	Name     string            `json:"name" binding:"required,max=255"`
+	ImageUrl map[string]string `json:"image_url" binding:"required,min=1,dive,required,url"`
+}
+
 // CreateCategory tạo mới một category.
 //
 //	@Summary		Tạo category
@@ -25,12 +30,12 @@ func NewHandle(service *Service) *Hanlder {
 //	@Accept			json
 //	@Produce		json
 //	@Security		BearerAuth
-//	@Param			body	body		Category	true	"Thông tin category"
+//	@Param			body	body		CreateCategoryRequest	true	"Thông tin category"
 //	@Success		201		{object}	response.BaseResponse
 //	@Failure		400		{object}	response.BaseResponse
 //	@Router			/category/create [post]
 func (h *Hanlder) CreateCategory(context *gin.Context) {
-	var request Category
+	var request CreateCategoryRequest
 	if err := context.ShouldBindJSON(&request); err != nil {
 		context.JSON(http.StatusBadRequest, response.BaseResponse{
 			Status:   http.StatusBadRequest,
@@ -39,7 +44,8 @@ func (h *Hanlder) CreateCategory(context *gin.Context) {
 		})
 		return
 	}
-	if err := h.service.Create(context, &request); err != nil {
+	category := request.ToModel()
+	if err := h.service.Create(context, category); err != nil {
 		context.JSON(http.StatusInternalServerError, response.BaseResponse{
 			Status:   http.StatusInternalServerError,
 			Message:  err.Error(),
@@ -50,7 +56,7 @@ func (h *Hanlder) CreateCategory(context *gin.Context) {
 	context.JSON(http.StatusCreated, response.BaseResponse{
 		Status:   http.StatusCreated,
 		Message:  constants.SuccessMessage,
-		Response: request, // đã có ID, created_at do GORM điền vào
+		Response: category, // đã có ID, created_at do GORM điền vào
 	})
 
 }

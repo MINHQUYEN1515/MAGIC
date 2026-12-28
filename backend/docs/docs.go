@@ -35,7 +35,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/auth.loginRequest"
+                            "$ref": "#/definitions/auth.LoginRequest"
                         }
                     }
                 ],
@@ -84,7 +84,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/auth.registerRequest"
+                            "$ref": "#/definitions/auth.RegisterRequest"
                         }
                     }
                 ],
@@ -203,7 +203,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/category.Category"
+                            "$ref": "#/definitions/category.CreateCategoryRequest"
                         }
                     }
                 ],
@@ -280,7 +280,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/product.Product"
+                            "$ref": "#/definitions/product.CreateProductRequest"
                         }
                     }
                 ],
@@ -347,6 +347,13 @@ const docTemplate = `{
                         "description": "Đến ngày (2006-01-02 15:04:05)",
                         "name": "to_date",
                         "in": "query"
+                    },
+                    {
+                        "minimum": 1,
+                        "type": "integer",
+                        "description": "Lọc theo category",
+                        "name": "category_id",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -390,7 +397,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/service_spa.ServiceSpaModel"
+                            "$ref": "#/definitions/service_spa.CreateServiceSpaRequest"
                         }
                     }
                 ],
@@ -412,7 +419,7 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "auth.loginRequest": {
+        "auth.LoginRequest": {
             "type": "object",
             "required": [
                 "email",
@@ -427,7 +434,7 @@ const docTemplate = `{
                 }
             }
         },
-        "auth.registerRequest": {
+        "auth.RegisterRequest": {
             "type": "object",
             "required": [
                 "email",
@@ -451,8 +458,24 @@ const docTemplate = `{
                 }
             }
         },
-        "category.Category": {
-            "type": "object"
+        "category.CreateCategoryRequest": {
+            "type": "object",
+            "required": [
+                "image_url",
+                "name"
+            ],
+            "properties": {
+                "image_url": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 255
+                }
+            }
         },
         "constants.Role": {
             "type": "string",
@@ -465,8 +488,36 @@ const docTemplate = `{
                 "RoleUser"
             ]
         },
-        "product.Product": {
-            "type": "object"
+        "product.CreateProductRequest": {
+            "type": "object",
+            "required": [
+                "category_id",
+                "image_url",
+                "name",
+                "price"
+            ],
+            "properties": {
+                "category_id": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "description": {
+                    "type": "string"
+                },
+                "image_url": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 255
+                },
+                "price": {
+                    "type": "number"
+                }
+            }
         },
         "response.BaseResponse": {
             "type": "object",
@@ -480,8 +531,34 @@ const docTemplate = `{
                 }
             }
         },
-        "service_spa.ServiceSpaModel": {
-            "type": "object"
+        "service_spa.CreateServiceSpaRequest": {
+            "type": "object",
+            "required": [
+                "service_name",
+                "service_type"
+            ],
+            "properties": {
+                "active": {
+                    "type": "boolean"
+                },
+                "price": {
+                    "type": "number",
+                    "maximum": 99999999.99,
+                    "minimum": 0
+                },
+                "service_name": {
+                    "type": "string",
+                    "maxLength": 255
+                },
+                "service_type": {
+                    "type": "string",
+                    "maxLength": 255
+                },
+                "url": {
+                    "type": "string",
+                    "maxLength": 250
+                }
+            }
         },
         "user.User": {
             "type": "object",

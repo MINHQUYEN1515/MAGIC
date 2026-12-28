@@ -17,14 +17,31 @@ func NewHandler(svc *Service) *Handler {
 	return &Handler{svc: svc}
 }
 
-type registerRequest struct {
+type RegisterRequest struct {
 	Name     string `json:"name" binding:"required,max=255"`
 	Email    string `json:"email" binding:"required,email,max=255"`
 	Password string `json:"password" binding:"required,min=8,max=72"` // bcrypt chỉ nhận tối đa 72 byte
 }
 
+type LoginRequest struct {
+	Email    string `json:"email" binding:"required"`
+	Password string `json:"password" binding:"required"`
+}
+
+// Register tạo tài khoản bằng email và mật khẩu.
+//
+//	@Summary		Đăng ký
+//	@Description	Tạo tài khoản mới bằng email và mật khẩu
+//	@Tags			auth
+//	@Accept			json
+//	@Produce		json
+//	@Param			body	body		RegisterRequest	true	"Thông tin đăng ký"
+//	@Success		201		{object}	map[string]any
+//	@Failure		400		{object}	map[string]any
+//	@Failure		409		{object}	map[string]any
+//	@Router			/auth/register [post]
 func (h *Handler) Register(c *gin.Context) {
-	var req registerRequest
+	var req RegisterRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "cần tên, email hợp lệ và mật khẩu 8–72 ký tự"})
 		return
@@ -44,11 +61,6 @@ func (h *Handler) Register(c *gin.Context) {
 	c.JSON(http.StatusCreated, gin.H{"token": token, "user": u})
 }
 
-type loginRequest struct {
-	Email    string `json:"email" binding:"required"`
-	Password string `json:"password" binding:"required"`
-}
-
 // Login đăng nhập bằng email và mật khẩu.
 //
 //	@Summary		Đăng nhập
@@ -56,13 +68,13 @@ type loginRequest struct {
 //	@Tags			auth
 //	@Accept			json
 //	@Produce		json
-//	@Param			body	body		loginRequest	true	"Thông tin đăng nhập"
+//	@Param			body	body		LoginRequest	true	"Thông tin đăng nhập"
 //	@Success		200		{object}	map[string]any
 //	@Failure		400		{object}	map[string]any
 //	@Failure		401		{object}	map[string]any
 //	@Router			/auth/login [post]
 func (h *Handler) Login(c *gin.Context) {
-	var req loginRequest
+	var req LoginRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "thiếu email hoặc mật khẩu"})
 		return

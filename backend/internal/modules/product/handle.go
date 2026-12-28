@@ -5,7 +5,6 @@ import (
 	"magic/backend/pkg/constants"
 	"magic/backend/pkg/response"
 	"net/http"
-	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
@@ -18,6 +17,26 @@ func NewHandle(service *Service) *Handler {
 	return &Handler{service: service}
 }
 
+type CreateProductRequest struct {
+	Name        string            `json:"name" binding:"required,max=255"`
+	Description string            `json:"description"`
+	Price       float64           `json:"price" binding:"required,gt=0"`
+	ImageUrl    map[string]string `json:"image_url" binding:"required,min=1,dive,required,url"`
+	CategoryID  int               `json:"category_id" binding:"required,min=1"`
+}
+
+type ListProductsRequest struct {
+	base.QueryParams
+	CategoryID int `form:"category_id" binding:"omitempty,min=1"`
+}
+
+func (r ListProductsRequest) CategoryFilter() *int {
+	if r.CategoryID == 0 {
+		return nil
+	}
+	return &r.CategoryID
+}
+
 // CreateProduct tạo mới một product.
 //
 //	@Summary		Tạo product
@@ -26,12 +45,12 @@ func NewHandle(service *Service) *Handler {
 //	@Accept			json
 //	@Produce		json
 //	@Security		BearerAuth
-//	@Param			body	body		Product	true	"Thông tin product"
+//	@Param			body	body		CreateProductRequest	true	"Thông tin product"
 //	@Success		201		{object}	response.BaseResponse
 //	@Failure		400		{object}	response.BaseResponse
 //	@Router			/product/create [post]
 func (h *Handler) CreateProduct(context *gin.Context) {
-	var request Product
+	var request CreateProductRequest
 	if err := context.ShouldBindJSON(&request); err != nil {
 		context.JSON(http.StatusBadRequest, response.BaseResponse{
 			Status:   http.StatusBadRequest,
@@ -40,7 +59,8 @@ func (h *Handler) CreateProduct(context *gin.Context) {
 		})
 		return
 	}
-	if err := h.service.Create(context, &request); err != nil {
+	product := request.ToModel()
+	if err := h.service.Create(context, product); err != nil {
 		context.JSON(http.StatusInternalServerError, response.BaseResponse{
 			Status:   http.StatusInternalServerError,
 			Message:  err.Error(),
@@ -51,7 +71,7 @@ func (h *Handler) CreateProduct(context *gin.Context) {
 	context.JSON(http.StatusCreated, response.BaseResponse{
 		Status:   http.StatusCreated,
 		Message:  constants.SuccessMessage,
-		Response: request, // đã có ID, created_at do GORM điền vào
+		Response: product, // đã có ID, created_at do GORM điền vào
 	})
 }
 
@@ -67,13 +87,13 @@ func (h *Handler) CreateProduct(context *gin.Context) {
 //	@Param			search		query		string	false	"Từ khoá"
 //	@Param			form_date	query		string	false	"Từ ngày (2006-01-02 15:04:05)"
 //	@Param			to_date		query		string	false	"Đến ngày (2006-01-02 15:04:05)"
+//	@Param			category_id	query		int		false	"Lọc theo category"	minimum(1)
 //	@Success		200			{object}	response.BaseResponse
 //	@Failure		400			{object}	response.BaseResponse
 //	@Router			/product/products [get]
 func (h *Handler) GetAllProduct(context *gin.Context) {
-	var queryParams base.QueryParams
-	var categoryId *int
-	if err := context.ShouldBindQuery(&queryParams); err != nil {
+	var request ListProductsRequest
+	if err := context.ShouldBindQuery(&request); err != nil {
 		context.JSON(http.StatusBadRequest, response.BaseResponse{
 			Status:   http.StatusBadRequest,
 			Message:  err.Error(),
@@ -81,21 +101,8 @@ func (h *Handler) GetAllProduct(context *gin.Context) {
 		})
 		return
 	}
-	if value := context.Query("category_id"); value != "" {
-		id, err := strconv.Atoi(value)
-		if err != nil {
-			context.JSON(http.StatusBadRequest, response.BaseResponse{
-				Status:   http.StatusBadRequest,
-				Message:  "category_id phải là số nguyên",
-				Response: nil,
-			})
-			return
-		}
 
-		categoryId = &id
-	}
-
-	products, total, err := h.service.GetAllProduct(queryParams.Page, queryParams.Limit, queryParams.FromDate, queryParams.ToDate, &queryParams.Search, categoryId)
+	products, total, err := h.service.GetAllProduct(request.Page, request.Limit, request.FromDate, request.ToDate, &request.Search, request.CategoryFilter())
 	if err != nil {
 		context.JSON(http.StatusInternalServerError, response.BaseResponse{
 			Status:   http.StatusInternalServerError,
@@ -109,8 +116,8 @@ func (h *Handler) GetAllProduct(context *gin.Context) {
 		Message: constants.SuccessMessage,
 		Response: base.Page[Product]{
 			Items: products,
-			Page:  queryParams.Page,
-			Limit: queryParams.Limit,
+			Page:  request.Page,
+			Limit: request.Limit,
 			Total: total,
 		},
 	})
