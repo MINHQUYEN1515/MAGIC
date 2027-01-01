@@ -49,6 +49,19 @@ definitions:
     x-enum-varnames:
     - RoleAdmin
     - RoleUser
+  orders_item.CreateOrderItemRequest:
+    properties:
+      product_id:
+        minimum: 1
+        type: integer
+      quantity:
+        maximum: 999
+        minimum: 1
+        type: integer
+    required:
+    - product_id
+    - quantity
+    type: object
   product.CreateProductRequest:
     properties:
       category_id:
@@ -284,6 +297,43 @@ paths:
       summary: Thông tin cá nhân
       tags:
       - user
+  /order/addToCart:
+    post:
+      consumes:
+      - application/json
+      description: Tạo một order item cho người dùng đang đăng nhập. Tên, giá, ảnh
+        và tổng tiền do server lấy từ product.
+      parameters:
+      - description: Sản phẩm và số lượng
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/orders_item.CreateOrderItemRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.BaseResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.BaseResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.BaseResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.BaseResponse'
+      security:
+      - BearerAuth: []
+      summary: Thêm sản phẩm vào giỏ hàng
+      tags:
+      - order
   /product/create:
     post:
       consumes:
