@@ -77,7 +77,7 @@ func NewContainer(cfg *config.Config, db *gorm.DB, redis *redis.Client) *Contain
 	c.RequireAuth = middleware.RequireAuth(c.Tokens)
 
 	// Module health
-	c.HealthHandler = health.NewHandler(db)
+	c.HealthHandler = health.NewHandler(db, redis)
 
 	// Module user
 	c.UserRepo = user.NewRepository(db)
@@ -101,6 +101,12 @@ func NewContainer(cfg *config.Config, db *gorm.DB, redis *redis.Client) *Contain
 	c.ProductRepository = product.NewRepository(db)
 	c.ProductService = product.NewService(c.ProductRepository)
 	c.ProductHandler = product.NewHandle(c.ProductService)
+
+	// Module OrdersItems
+
+	c.OrdersItemsRepository = orders_item.NewRepository(db)
+	c.OrdersItemsService = orders_item.NewService(c.OrdersItemsRepository, c.ProductRepository)
+	c.OrdersItemsHandler = orders_item.NewHandle(c.OrdersItemsService)
 
 	return c
 }

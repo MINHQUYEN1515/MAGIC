@@ -1,6 +1,7 @@
 package orders_item
 
 import (
+	"magic/backend/internal/modules/product"
 	"magic/backend/pkg/base"
 
 	"github.com/google/uuid"
@@ -8,8 +9,9 @@ import (
 
 type OrdersItem struct {
 	base.Model[uuid.UUID]
-	OrderID     uuid.UUID         `json:"orders_id" gorm:"index; not null"`
-	ProductID   int               `json:"product_id" gorm:"index; not null"`
+	OrderID     uuid.UUID         `json:"orders_id" gorm:"index;"`
+	ProductID   int               `json:"product_id" gorm:"index; not null;"`
+	Product     *product.Product  `json:"product,omitempty" gorm:"foreignKey:ProductID;references:ID"`
 	Name        string            `json:"name"`
 	Description string            `json:"description"`
 	Price       float64           `json:"price"`
