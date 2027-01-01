@@ -43,9 +43,14 @@ func run() error {
 		return err
 	}
 
+	redis, err := database.ConnectRedis(cfg)
+	if err != nil {
+		return err
+	}
+
 	srv := &http.Server{
 		Addr:              ":" + cfg.HTTPPort,
-		Handler:           server.New(cfg, di.NewContainer(cfg, db)),
+		Handler:           server.New(cfg, di.NewContainer(cfg, db, redis)),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 

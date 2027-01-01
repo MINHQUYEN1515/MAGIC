@@ -4,6 +4,7 @@ package di
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/redis/go-redis/v9"
 	"gorm.io/gorm"
 
 	"magic/backend/internal/config"
@@ -11,6 +12,8 @@ import (
 	"magic/backend/internal/modules/auth"
 	"magic/backend/internal/modules/category"
 	"magic/backend/internal/modules/health"
+	"magic/backend/internal/modules/orders"
+	"magic/backend/internal/modules/orders_item"
 	"magic/backend/internal/modules/product"
 	"magic/backend/internal/modules/service_spa"
 	"magic/backend/internal/modules/user"
@@ -18,7 +21,8 @@ import (
 )
 
 type Container struct {
-	DB *gorm.DB
+	DB    *gorm.DB
+	Redis *redis.Client
 
 	// Client dùng chung
 	Tokens *token.Manager // tạo/kiểm tra JWT
@@ -51,10 +55,20 @@ type Container struct {
 	ProductRepository *product.Repository
 	ProductService    *product.Service
 	ProductHandler    *product.Handler
+
+	//Module orders_item
+	OrdersItemsRepository *orders_item.Repository
+	OrdersItemsService    *orders_item.Service
+	OrdersItemsHandler    *orders_item.Handler
+
+	//Module order
+	OrdersRepository *orders.Repository
+	OrdersService    *orders.Service
+	OrdersHandler    *orders.Handler
 }
 
-func NewContainer(cfg *config.Config, db *gorm.DB) *Container {
-	c := &Container{DB: db}
+func NewContainer(cfg *config.Config, db *gorm.DB, redis *redis.Client) *Container {
+	c := &Container{DB: db, Redis: redis}
 
 	// Client dùng chung
 	c.Tokens = token.NewManager(cfg.JWTSecret, cfg.JWTTTL)
